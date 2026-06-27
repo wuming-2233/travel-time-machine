@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅行时光机 — AI 驱动的专属旅行杂志</title>
+<meta name="description" content="输入目的地，AI 搜索真实景点美食，DeepSeek 编排逐日行程，3 分钟生成精美旅行杂志。">
+<meta property="og:title" content="旅行时光机 — AI 驱动的专属旅行杂志">
+<meta property="og:description" content="输入目的地，3 分钟生成你的专属旅行杂志。">
+<meta property="og:type" content="website">
+<style>
+/* ============================================================
+   DESIGN SYSTEM — Editorial + Conversion
+   Direction: Premium travel-tech branding page
+   Framework: landing-page-design section order
+   Aesthetic: Warm editorial with refined conversion cues
+   Anti-AI-slop: No gradients, no glass cards, no generic icons
+   ============================================================ */
+
+:root{
+  --ink:#1a1816;
+  --paper:#f9f7f2;
+  --paper-warm:#f3efe6;
+  --surface:#ffffff;
+  --border:#e8e4da;
+  --border-dark:#d4cec0;
+  --text-primary:#1a1816;
+  --text-secondary:#6b6357;
+  --text-muted:#9e9687;
+  --accent:#c8854a;
+  --accent-hover:#d49555;
+  --accent-dim:#a06835;
+  --accent-glow:rgba(200,133,74,0.12);
+  --river:#4a7c96;
+  --success:#4a8c5c;
+  --font-display:"Newsreader","Noto Serif SC","Source Han Serif SC","Songti SC",serif;
+  --font-sans:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-mono:"JetBrains Mono","SF Mono","Consolas",monospace;
+  --radius:6px;
+  --radius-lg:12px;
+  --radius-xl:20px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-sans);color:var(--text-primary);background:var(--paper);line-height:1.7;overflow-x:hidden}
+
+/* ===== TYPOGRAPHY ===== */
+h1{font-family:var(--font-display);font-size:clamp(2.4rem,5.5vw,4.4rem);font-weight:700;letter-spacing:-0.04em;line-height:1.1;color:var(--ink)}
+h2{font-family:var(--font-display);font-size:clamp(1.8rem,3vw,2.4rem);font-weight:600;letter-spacing:-0.03em;line-height:1.2}
+h3{font-family:var(--font-display);font-size:1.2rem;font-weight:600;letter-spacing:-0.02em}
+.section-label{font-family:var(--font-mono);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--accent-dim);margin-bottom:0.75rem;display:block}
+.lead{font-size:clamp(1rem,1.4vw,1.15rem);color:var(--text-secondary);line-height:1.8;max-width:560px}
+
+/* ===== NAV ===== */
+.nav{position:fixed;top:1.25rem;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:1.5rem;padding:0.65rem 1.5rem;background:rgba(255,255,255,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:0 1px 3px rgba(0,0,0,0.03),0 8px 32px rgba(0,0,0,0.05);transition:all 0.3s}
+.nav-brand{font-family:var(--font-display);font-size:1.05rem;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;letter-spacing:-0.02em}
+.nav-brand em{font-style:normal;color:var(--accent)}
+.nav-links{display:flex;gap:0.5rem;align-items:center}
+.nav-links a{text-decoration:none;color:var(--text-secondary);font-size:0.85rem;padding:0.35rem 0.75rem;border-radius:var(--radius);transition:all 0.2s}
+.nav-links a:hover{color:var(--ink);background:var(--paper-warm)}
+.nav-cta{background:var(--accent);color:#fff;border:none;padding:0.5rem 1.25rem;border-radius:var(--radius);font-size:0.85rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all 0.2s;white-space:nowrap}
+.nav-cta:hover{background:var(--accent-hover);transform:translateY(-1px)}
+@media(max-width:768px){.nav{gap:0.5rem;padding:0.5rem 1rem}.nav-links a{font-size:0.75rem;padding:0.25rem 0.5rem}.nav-cta{padding:0.4rem 0.9rem;font-size:0.78rem}}
+
+/* ===== SECTION 1 — HERO (Above-the-Fold Formula) ===== */
+.hero{min-height:95vh;display:flex;align-items:center;padding:6rem 2rem 4rem;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none}
+.hero-bg::before{content:'';position:absolute;top:-30%;right:-15%;width:70vw;height:70vw;border-radius:50%;background:radial-gradient(circle,rgba(200,133,74,0.06),transparent 65%);animation:heroFloat 14s ease-in-out infinite}
+.hero-bg::after{content:'';position:absolute;bottom:-10%;left:-10%;width:50vw;height:50vw;border-radius:50%;background:radial-gradient(circle,rgba(74,124,150,0.05),transparent 65%);animation:heroFloat 18s ease-in-out infinite reverse}
+@keyframes heroFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+.hero-content{position:relative;z-index:1;max-width:1100px;margin:0 auto;width:100%}
+.hero-badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(255,255,255,0.7);backdrop-filter:blur(8px);padding:0.35rem 1rem;border-radius:2rem;font-size:0.8rem;font-weight:500;color:var(--text-secondary);margin-bottom:1.5rem;border:1px solid var(--border)}
+.hero-badge .dot{width:6px;height:6px;background:var(--success);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.hero h1{max-width:680px;margin-bottom:1.25rem}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{margin-bottom:2.5rem}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.9rem 2rem;font-size:1rem;font-weight:600;border-radius:var(--radius);cursor:pointer;text-decoration:none;transition:all 0.25s;border:none;font-family:var(--font-sans)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1.5px);box-shadow:0 6px 24px var(--accent-glow)}
+.btn-outline{background:transparent;color:var(--text-primary);border:1.5px solid var(--border-dark)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-arrow{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.2);font-size:0.7rem;transition:transform 0.25s}
+.btn:hover .btn-arrow{transform:translateX(3px)}
+.hero-stats{display:flex;gap:2.5rem;margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border)}
+.hero-stat-num{font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--accent);line-height:1}
+.hero-stat-label{font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:0.08em;margin-top:0.3rem;text-transform:uppercase}
+
+/* ===== SECTION 2 — SOCIAL PROOF ===== */
+.social-proof{padding:4rem 2rem;text-align:center;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.social-proof-inner{max-width:900px;margin:0 auto}
+.social-proof .section-label{text-align:center}
+.social-proof h3{font-family:var(--font-sans);font-size:1.1rem;color:var(--text-secondary);font-weight:400;margin-bottom:2rem}
+.social-logos{display:flex;gap:3rem;justify-content:center;align-items:center;flex-wrap:wrap}
+.social-logo-item{text-align:center}
+.social-logo-num{font-family:var(--font-display);font-size:2.5rem;font-weight:700;color:var(--accent-dim);line-height:1}
+.social-logo-label{font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem}
+
+/* ===== SECTIONS COMMON ===== */
+.section{padding:6rem 2rem}
+.section-inner{max-width:1100px;margin:0 auto}
+.section-header{margin-bottom:3.5rem}
+.section-header h2{margin-bottom:0.75rem}
+
+/* ===== SECTION 3 — PROBLEM / VALUE ===== */
+.problem{background:var(--paper)}
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+.problem-visual{aspect-ratio:4/3;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.problem-visual-inner{text-align:center;padding:2rem}
+.problem-visual-inner .emoji-display{font-size:4rem;display:block;margin-bottom:1rem}
+.problem-visual-inner p{font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);letter-spacing:0.06em}
+.problem-text h2{margin-bottom:1.25rem}
+.problem-text .pain-points{list-style:none;margin-top:1.5rem}
+.problem-text .pain-points li{padding:0.6rem 0;color:var(--text-secondary);font-size:0.95rem;display:flex;align-items:flex-start;gap:0.6rem}
+.problem-text .pain-points li::before{content:'✕';color:var(--accent-dim);font-weight:700;flex-shrink:0}
+@media(max-width:768px){.problem-grid{grid-template-columns:1fr}}
+
+/* ===== SECTION 4 — HOW IT WORKS ===== */
+.how{background:var(--surface);border-top:1px solid var(--border)}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.step-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem 1.5rem;transition:transform 0.3s,box-shadow 0.3s;position:relative;overflow:hidden}
+.step-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,0.06)}
+.step-num{font-family:var(--font-display);font-size:3rem;font-weight:700;color:rgba(200,133,74,0.12);position:absolute;top:0.5rem;right:1rem;line-height:1;pointer-events:none}
+.step-icon{font-size:2rem;margin-bottom:1rem;display:block}
+.step-card h3{margin-bottom:0.5rem}
+.step-card p{font-size:0.9rem;color:var(--text-secondary);line-height:1.6}
+.step-time{font-family:var(--font-mono);font-size:0.7rem;color:var(--accent-dim);margin-top:0.75rem;letter-spacing:0.06em}
+@media(max-width:768px){.steps-grid{grid-template-columns:1fr}}
+
+/* ===== SECTION 5 — FEATURES ===== */
+.features{background:var(--paper-warm)}
+.features-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.feature-card{background:var(--surface);padding:2rem;transition:background 0.3s}
+.feature-card:hover{background:var(--paper)}
+.feature-card h3{margin-bottom:0.5rem}
+.feature-card p{font-size:0.9rem;color:var(--text-secondary);line-height:1.6}
+.feature-icon{font-size:1.8rem;margin-bottom:0.75rem;display:block}
+@media(max-width:768px){.features-grid{grid-template-columns:1fr}}
+
+/* ===== SECTION 6 — SAMPLE MAGAZINE / SHOWCASE ===== */
+.showcase{background:var(--surface);text-align:center}
+.showcase-preview{max-width:700px;margin:2rem auto 0;aspect-ratio:16/10;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.showcase-preview-inner{text-align:center}
+.showcase-preview-inner .mag-spread{font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2.5rem);font-weight:700;color:var(--accent-dim);letter-spacing:-0.03em}
+.showcase-preview-inner .mag-sub{font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:0.1em;margin-top:0.75rem}
+.showcase-caption{font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);margin-top:1rem;letter-spacing:0.06em}
+
+/* ===== SECTION 7 — TESTIMONIALS ===== */
+.testimonials{background:var(--ink);color:rgba(255,255,255,0.85);padding:6rem 2rem}
+.testimonials .section-label{color:var(--accent)}
+.testimonials h2{color:#fff}
+.testimonial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+.testimonial-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius-lg);padding:1.75rem;transition:background 0.3s}
+.testimonial-card:hover{background:rgba(255,255,255,0.08)}
+.testimonial-card p{font-size:0.9rem;line-height:1.7;opacity:0.85;font-style:italic}
+.testimonial-card .author{margin-top:1rem;font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.06em;color:var(--accent)}
+.testimonial-stars{color:var(--accent);letter-spacing:2px;margin-bottom:0.75rem;font-size:0.9rem}
+@media(max-width:768px){.testimonial-grid{grid-template-columns:1fr}}
+
+/* ===== SECTION 8 — PRICING / ACCESSIBILITY ===== */
+.pricing{background:var(--paper);text-align:center}
+.pricing-badge{display:inline-block;background:var(--success);color:#fff;padding:0.35rem 1.25rem;border-radius:2rem;font-size:0.85rem;font-weight:600;margin-bottom:1.5rem}
+.pricing h2{margin-bottom:0.75rem}
+.pricing .lead{margin:0 auto 1.5rem}
+
+/* ===== SECTION 9 — FINAL CTA ===== */
+.cta-final{background:var(--paper-warm);text-align:center;padding:5rem 2rem;border-top:1px solid var(--border)}
+.cta-final h2{font-size:clamp(1.8rem,3.5vw,2.8rem);margin-bottom:1rem}
+.cta-final .lead{margin:0 auto 2rem}
+.cta-final .btn-primary{padding:1.1rem 2.5rem;font-size:1.1rem}
+
+/* ===== FOOTER ===== */
+.footer{background:var(--ink);color:rgba(255,255,255,0.4);padding:3rem 2rem;text-align:center;font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.06em}
+.footer a{color:var(--accent);text-decoration:none}
+
+/* ===== REVEAL ANIMATION ===== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s cubic-bezier(0.16,1,0.3,1),transform 0.7s cubic-bezier(0.16,1,0.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:480px){
+  .hero-stats{gap:1.25rem;flex-wrap:wrap}
+  .hero-stat-num{font-size:1.5rem}
+  .section{padding:3.5rem 1.25rem}
+  .social-proof{padding:3rem 1.25rem}
+  .social-logos{gap:1.5rem}
+  .cta-final{padding:3.5rem 1.25rem}
+}
+
+/* ===== FOCUS ===== */
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<!-- ===== NAV (Island) ===== -->
+<nav class="nav">
+  <a href="#" class="nav-brand">旅行<em>时光机</em></a>
+  <div class="nav-links">
+    <a href="#how">工作原理</a>
+    <a href="#features">功能</a>
+    <a href="#start">开始使用</a>
+  </div>
+  <a href="/" class="nav-cta">开始规划 →</a>
+</nav>
+
+<!-- ==========================================
+     SECTION 1 — HERO (Above-the-Fold Formula)
+     Headline: 6-12 words, outcome-focused
+     Subheadline: 15-25 words
+     CTA: Action verb + value
+     Social proof: stats
+     ========================================== -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content reveal">
+    <div class="hero-badge"><span class="dot"></span> AI 驱动 · 实时搜索 · 即开即用</div>
+    <h1>输入一个目的地<br>拿到一本<em>专属旅行杂志</em></h1>
+    <p class="lead">告别碎片化攻略。AI 自动搜索真实景点与美食，DeepSeek 编排逐日行程，3 分钟生成一本排版精美、图文并茂的旅行杂志。</p>
+    <div class="hero-actions">
+      <a href="/" class="btn btn-primary">开始规划我的行程 <span class="btn-arrow">→</span></a>
+      <a href="#how" class="btn btn-outline">看看怎么做到的</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hero-stat-num">3min</div><div class="hero-stat-label">生成一本杂志</div></div>
+      <div><div class="hero-stat-num">100+</div><div class="hero-stat-label">支持目的地</div></div>
+      <div><div class="hero-stat-num">实时</div><div class="hero-stat-label">网页搜索景点美食</div></div>
+      <div><div class="hero-stat-num">¥0</div><div class="hero-stat-label">完全免费使用</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 2 — SOCIAL PROOF
+     ========================================== -->
+<section class="social-proof">
+  <div class="social-proof-inner reveal">
+    <span class="section-label">技术栈</span>
+    <h3>基于业界领先的 AI 模型与搜索引擎构建</h3>
+    <div class="social-logos">
+      <div class="social-logo-item">
+        <div class="social-logo-num">DeepSeek</div>
+        <div class="social-logo-label">AI 编排引擎</div>
+      </div>
+      <div class="social-logo-item">
+        <div class="social-logo-num">Firecrawl</div>
+        <div class="social-logo-label">网页实时搜索</div>
+      </div>
+      <div class="social-logo-item">
+        <div class="social-logo-num">Guizang</div>
+        <div class="social-logo-label">杂志渲染引擎</div>
+      </div>
+      <div class="social-logo-item">
+        <div class="social-logo-num">FastAPI</div>
+        <div class="social-logo-label">高性能后端</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 3 — PROBLEM (create empathy)
+     ========================================== -->
+<section class="section problem">
+  <div class="section-inner">
+    <div class="problem-grid">
+      <div class="problem-visual reveal">
+        <div class="problem-visual-inner">
+          <span class="emoji-display">📋</span>
+          <p>传统攻略：10+ 个网页、笔记碎片、难以分享</p>
+        </div>
+      </div>
+      <div class="problem-text reveal">
+        <span class="section-label">你遇到过吗？</span>
+        <h2>做旅行攻略，比上班还累</h2>
+        <p class="lead">打开十几个网页查景点、找美食、对路线。小红书收藏了一堆，出发前却不知道从哪开始。</p>
+        <ul class="pain-points">
+          <li>搜索景点 30 分钟，纠结路线 1 小时，最后放弃跟团</li>
+          <li>收藏夹里的攻略，到了当地才发现已经过时</li>
+          <li>想分享给同伴，结果发了一堆链接和截图</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 4 — HOW IT WORKS (reduce complexity)
+     ========================================== -->
+<section class="section how" id="how">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-label">只需三步</span>
+      <h2>从"想去"到"出发"，三分钟搞定</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <span class="step-num">1</span>
+        <span class="step-icon">📍</span>
+        <h3>输入目的地</h3>
+        <p>告诉 AI 你想去哪个城市，选择天数和偏好。快速模式秒出结果，深度模式支持预算、日期、必去地点自定义。</p>
+        <div class="step-time">≈ 10秒</div>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-num">2</span>
+        <span class="step-icon">🤖</span>
+        <h3>AI 实时编排</h3>
+        <p>Firecrawl 抓取最新景点美食，DeepSeek 根据你的偏好生成逐日行程。天气、交通、预算全考虑。</p>
+        <div class="step-time">≈ 2分钟</div>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-num">3</span>
+        <span class="step-icon">📖</span>
+        <h3>获得旅行杂志</h3>
+        <p>自动生成排版精美的翻页 HTML 杂志。像翻阅一本真正的旅行书——可以分享链接，可以打印带走。</p>
+        <div class="step-time">≈ 30秒</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 5 — FEATURES (key differentiators)
+     ========================================== -->
+<section class="section features" id="features">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-label">功能亮点</span>
+      <h2>比传统攻略好在哪里</h2>
+    </div>
+    <div class="features-grid reveal">
+      <div class="feature-card">
+        <span class="feature-icon">🔍</span>
+        <h3>实时网页搜索</h3>
+        <p>不靠过时的数据库。每次生成都会用 Firecrawl 抓取最新景点、美食和攻略信息，确保内容新鲜有效。</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🧠</span>
+        <h3>AI 深度编排</h3>
+        <p>DeepSeek 大模型根据你的天数、预算、偏好和必去地点，生成逻辑合理的逐日行程，不是简单罗列景点。</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🎨</span>
+        <h3>精美杂志输出</h3>
+        <p>基于 guizang-ppt 引擎渲染的翻页 HTML 杂志，瑞士国际主义风格排版，可以直接分享或打印。</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">⚡</span>
+        <h3>快速+深度双模式</h3>
+        <p>快速模式 3 分钟出结果，适合灵感型旅行。深度模式支持日期、预算、偏好、必去地点全定制。</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📱</span>
+        <h3>多端适配</h3>
+        <p>生成的杂志和工具页面均支持手机、平板、电脑，随时随地查看你的旅行计划。</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📂</span>
+        <h3>历史管理</h3>
+        <p>所有生成的行程自动保存，随时回顾和对比。支持删除不需要的计划，保持整洁。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 6 — SAMPLE OUTPUT (show the outcome)
+     ========================================== -->
+<section class="section showcase">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-label">产出预览</span>
+      <h2>生成的杂志长什么样？</h2>
+      <p class="lead">瑞士国际主义风格排版，横向翻页浏览，每页独立设计。</p>
+    </div>
+    <div class="showcase-preview reveal">
+      <div class="showcase-preview-inner">
+        <div class="mag-spread">🗺️ 东京三日漫游指南</div>
+        <div class="mag-sub">DAY 1 · 浅草 → 银座 → 秋叶原</div>
+        <div class="mag-sub">DAY 2 · 明治神宫 → 涩谷 → 新宿</div>
+        <div class="mag-sub">DAY 3 · 筑地市场 → 台场 → 六本木</div>
+      </div>
+    </div>
+    <p class="showcase-caption">▲ 以上为示例输出 · 每次生成独一无二的专属杂志</p>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 7 — TESTIMONIALS (prove it works)
+     ========================================== -->
+<section class="testimonials">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-label">使用场景</span>
+      <h2>谁在用旅行时光机？</h2>
+    </div>
+    <div class="testimonial-grid reveal">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p>"周末想去周边城市转转，输入目的地选 2 天，3 分钟就拿到了一份完整的行程。比我自己翻小红书高效太多。"</p>
+        <div class="author">—— 周末出游党</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p>"带父母去成都玩，用深度模式设了预算和偏好，AI 自动排出了节奏合适的 5 天行程，爸妈很满意。"</p>
+        <div class="author">—— 家庭旅行规划者</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p>"生成的杂志直接发到群里，朋友们都说像专业旅行杂志。瑞士风的排版确实好看，比做 PPT 强多了。"</p>
+        <div class="author">—— 旅行分享达人</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 8 — PRICING (no barriers)
+     ========================================== -->
+<section class="section pricing" id="start">
+  <div class="section-inner reveal">
+    <div class="pricing-badge">🎉 完全免费</div>
+    <h2>无需注册，打开即用</h2>
+    <p class="lead">旅行时光机目前完全免费。没有付费墙，没有次数限制。你只需要一个想去的地方。</p>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 9 — FINAL CTA (capture remainders)
+     ========================================== -->
+<section class="cta-final">
+  <div class="section-inner reveal">
+    <h2>下一个目的地，让 AI 帮你规划</h2>
+    <p class="lead">输入城市名，3 分钟后拿到一本属于你的旅行杂志。</p>
+    <a href="/" class="btn btn-primary">开始规划我的行程 <span class="btn-arrow">→</span></a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>旅行时光机 · AI Travel Magazine Generator · <script>document.write(new Date().getFullYear())</script></p>
+  <p style="margin-top:0.5rem">Powered by <a href="#">DeepSeek</a> + <a href="#">Firecrawl</a> + <a href="#">FastAPI</a></p>
+</footer>
+
+<script>
+// ── Scroll reveal ──
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, {threshold:0.12,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+setTimeout(() => {
+  document.querySelectorAll('.reveal').forEach(el => {
+    if(el.getBoundingClientRect().top < window.innerHeight) el.classList.add('visible');
+  });
+},150);
+
+// ── Smooth nav highlight ──
+document.querySelectorAll('.nav-links a').forEach(link => {
+  link.addEventListener('click',e => {
+    e.preventDefault();
+    const id = link.getAttribute('href').slice(1);
+    document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的旅行 · 旅行时光机</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { background: linear-gradient(to bottom, #1A1A16 56px, var(--canvas) 56px); }
+</style>
+</head>
+<body>
+
+<!-- 顶部导航栏（与首页一致） -->
+<nav class="top-nav">
+  <a href="index.html" class="nav-brand">旅行时光机</a>
+  <div class="nav-history">
+    <span class="history-trigger" style="color:rgba(255,255,255,0.55)">
+      历史
+      <svg class="history-chevron" width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <div class="history-dropdown" id="history-dropdown">
+      <div class="history-dropdown-inner" id="history-dropdown-inner">
+        <div class="history-dropdown-empty">加载中...</div>
+      </div>
+      <a href="history.html" class="history-dropdown-all">查看全部 →</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrapper" style="padding-top:100px">
+  <h1>我的旅行</h1>
+  <p class="body-text" style="margin-top:var(--sp-sm)">你生成过的所有专属攻略</p>
+
+  <div id="trip-stack" class="trip-stack" style="margin-top:var(--sp-lg)">
+    <div class="empty-state">
+      <h2>还没有旅行记录</h2>
+      <p class="body-text">创建第一个旅行计划，开启 AI 定制之旅</p>
+      <a href="index.html" class="btn btn-primary" style="margin-top:var(--sp-md)">创建行程 <span class="btn-arrow">&#8594;</span></a>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+// ── 导航历史下拉交互 ──
+const navHistory = document.getElementById('nav-history');
+const historyTrigger = navHistory.querySelector('.history-trigger');
+
+historyTrigger.addEventListener('click', (e) => {
+  e.stopPropagation();
+  navHistory.classList.toggle('open');
+  if (navHistory.classList.contains('open')) loadNavHistory();
+});
+navHistory.addEventListener('mouseenter', () => {
+  navHistory.classList.add('open');
+  loadNavHistory();
+});
+navHistory.addEventListener('mouseleave', () => {
+  navHistory.classList.remove('open');
+});
+document.addEventListener('click', () => navHistory.classList.remove('open'));
+
+let _navTrips = [];
+async function loadNavHistory() {
+  try {
+    _navTrips = await api('/history');
+    renderNavDropdown();
+  } catch(e) { /* silent */ }
+}
+function renderNavDropdown() {
+  const inner = document.getElementById('history-dropdown-inner');
+  if (!_navTrips.length) {
+    inner.innerHTML = '<div class="history-dropdown-empty">暂无记录</div>';
+    return;
+  }
+  const recent = _navTrips.slice(0, 5);
+  inner.innerHTML = recent.map(t => `
+    <a href="history.html" class="history-dropdown-item">
+      <span class="history-dropdown-city">${t.city}</span>
+      <span class="history-dropdown-meta">${t.days}天 · ${t.mode==='deep'?'深度':'快速'} · ${new Date(t.created_at+'Z').toLocaleDateString('zh-CN')}</span>
+    </a>
+  `).join('');
+}
+
+// ── 历史列表 ──
+async function load() {
+  try {
+    const trips = await api('/history');
+    const el = document.getElementById('trip-stack');
+    if (!trips.length) return;
+    el.innerHTML = trips.map(t => `
+      <div class="trip-row">
+        <div>
+          <h3>${t.city}</h3>
+          <p class="small">${t.days}天 · ${t.budget ? '¥'+t.budget : '不限'} · ${t.mode==='deep'?'深度':'快速'} · ${new Date(t.created_at+'Z').toLocaleDateString('zh-CN')}</p>
+        </div>
+        <div class="trip-actions">
+          ${t.report_url ? `<a href="${API_BASE}${t.report_url}" class="btn btn-secondary" target="_blank">查看</a>` : ''}
+          <button class="btn btn-ghost" onclick="del(${t.id})">删除</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(err) { toast(err.message); }
+}
+
+async function del(id) {
+  if (!confirm('删除这条行程？')) return;
+  try { await api(`/history/${id}`, { method:'DELETE' }); toast('已删除', 'success'); load(); }
+  catch(err) { toast(err.message); }
+}
+
+load();
+</script>
+</body>
+</html>

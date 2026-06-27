@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生成中 · 旅行时光机</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page-wrapper narrow" style="padding-top:140px">
+  <h1 style="text-align:center;margin-bottom:4px">正在编排行程</h1>
+  <p class="body-text" style="text-align:center" id="status-text">准备中...</p>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="pct-bar" style="width:0%"></div>
+  </div>
+
+  <div class="step-list" id="steps">
+    <div class="step-item" data-step="1"><span class="step-dot"></span><span class="step-label">抓取天气数据</span></div>
+    <div class="step-item" data-step="2"><span class="step-dot"></span><span class="step-label">获取城市信息</span></div>
+    <div class="step-item" data-step="3"><span class="step-dot"></span><span class="step-label">搜索景点与美食</span></div>
+    <div class="step-item" data-step="4"><span class="step-dot"></span><span class="step-label">AI 编排逐日行程</span></div>
+    <div class="step-item" data-step="5"><span class="step-dot"></span><span class="step-label">生成旅行杂志</span></div>
+    <div class="step-item" data-step="6"><span class="step-dot"></span><span class="step-label">保存完成</span></div>
+  </div>
+
+  <div id="done-block" style="display:none;text-align:center;margin-top:var(--sp-xl)">
+    <h2>杂志生成完成</h2>
+    <a id="report-link" href="#" class="btn btn-primary btn-lg" style="margin-top:var(--sp-md)">打开旅行杂志 <span class="btn-arrow">&#8594;</span></a>
+  </div>
+  <div id="error-block" style="display:none;text-align:center;margin-top:var(--sp-xl);color:#9F2F2D"></div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const planId = params.get('plan_id');
+if (!planId) window.location.href = 'index.html';
+
+const evtSource = new EventSource(`${API_BASE}/status/${planId}/stream`);
+evtSource.addEventListener('progress', e => {
+  const d = JSON.parse(e.data);
+  document.getElementById('pct-bar').style.width = d.pct + '%';
+  document.getElementById('status-text').textContent = d.message;
+  for (let i = 1; i <= d.step; i++) {
+    const row = document.querySelector(`[data-step="${i}"]`);
+    if (row) row.classList.add('done');
+  }
+  const active = document.querySelector(`[data-step="${d.step}"]`);
+  if (active) active.classList.add('active');
+});
+evtSource.addEventListener('complete', e => {
+  evtSource.close();
+  const d = JSON.parse(e.data);
+  if (d.status === 'done') {
+    document.getElementById('done-block').style.display = 'block';
+    document.getElementById('report-link').href = API_BASE + d.report_url;
+  } else {
+    document.getElementById('error-block').style.display = 'block';
+    document.getElementById('error-block').textContent = '生成失败，请返回重试';
+  }
+});
+evtSource.addEventListener('error', () => {
+  evtSource.close();
+  document.getElementById('error-block').style.display = 'block';
+  document.getElementById('error-block').textContent = '连接中断，请刷新重试';
+});
+</script>
+</body>
+</html>

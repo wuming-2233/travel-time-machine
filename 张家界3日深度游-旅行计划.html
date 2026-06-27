@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>张家界 3 日深度游 · 旅行时光机</title>
+<meta name="description" content="3 天征服张家界云雾仙境——阿凡达秘境、天门洞、大峡谷玻璃桥，AI 编排逐日行程。">
+<meta property="og:title" content="张家界 3 日深度游 · 旅行时光机">
+<meta property="og:description" content="张家界国家森林公园 + 天门山 + 大峡谷，3 天核心景区全覆盖。交互地图、行前提醒、预算参考。">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700;6..72,800&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#F9F8F4;--surf:#FFFFFF;--surf2:#F1EEE5;--ink:#1C1914;--mu:#6B6356;--fa:#A09885;--bd:#E6E2D8;--ac:#2E7D32;--ac2:#1B5E20;--gold:#C8A45C;--ac-bg:#EDF7EE;--warn:#D84315;--warn-bg:#FFF5F0;--serif:'Newsreader','Noto Serif SC','Source Han Serif SC','Songti SC',serif;--sans:'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;--mono:'JetBrains Mono',monospace;--r:8px;--rl:14px;--rx:20px}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.7}
+h1,h2,.serif{font-family:var(--serif);letter-spacing:-0.03em}h1{font-size:clamp(2.6rem,6vw,5rem);font-weight:800;line-height:1.06}h2{font-size:clamp(1.5rem,2.5vw,2rem);font-weight:700;line-height:1.2}h3{font-size:1.1rem;font-weight:700}
+.label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:var(--ac);margin-bottom:0.5rem;display:block}
+.body{font-size:0.95rem;color:var(--mu);line-height:1.75;max-width:60ch}.small{font-size:0.82rem;color:var(--mu)}
+.hero{position:relative;min-height:90vh;display:flex;align-items:flex-end;padding:5rem 2.5rem 4rem;overflow:hidden;background:linear-gradient(165deg,#1a3a1a 0%,#0d260d 40%,#1B5E20 100%)}
+.hero-bg-decor{position:absolute;top:-30%;right:-15%;width:70vw;height:70vw;border-radius:50%;background:radial-gradient(circle,rgba(46,125,50,0.25) 0%,transparent 60%);animation:heroFloat 18s ease-in-out infinite}
+@keyframes heroFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(25px,-15px)}}
+.hero-mountain{position:absolute;bottom:0;left:5%;width:90%;height:40%;background:linear-gradient(180deg,transparent 0%,rgba(46,125,50,0.15) 30%,rgba(200,164,92,0.12) 60%,rgba(0,0,0,0.3) 100%);clip-path:polygon(0% 100%,5% 50%,15% 30%,25% 55%,35% 20%,50% 45%,65% 25%,75% 50%,85% 35%,100% 60%,100% 100%)}
+.hero-content{position:relative;z-index:2;max-width:880px}
+.hero .badge{display:inline-block;background:rgba(200,164,92,0.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:0.35rem 1.1rem;border-radius:2rem;font-size:0.8rem;font-weight:600;color:rgba(200,164,92,0.95);margin-bottom:1.25rem;border:1px solid rgba(200,164,92,0.25)}
+.hero h1{color:#fff;margin-bottom:0.75rem}.hero-soft{display:block;font-weight:300;opacity:0.6;font-size:0.55em;margin-top:0.2rem}
+.hero .sub{font-size:1.05rem;color:rgba(255,255,255,0.75);max-width:560px;line-height:1.75;margin-bottom:1.5rem}
+.hero-actions{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:2rem}
+.hero-stats{display:flex;gap:2.5rem;flex-wrap:wrap}.hero-stat-num{font-family:var(--serif);font-size:2rem;font-weight:800;color:var(--gold);line-height:1}
+.hero-stat-label{font-size:0.72rem;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:0.08em;margin-top:0.2rem}
+.hero-meta{display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.5rem}.hero-meta-item{display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;color:rgba(255,255,255,0.65)}
+.social-bar{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;padding:2rem 1.5rem;background:var(--surf);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);text-align:center}
+.social-item{text-align:center;min-width:100px}.social-num{font-family:var(--serif);font-size:2rem;font-weight:800;color:var(--ac);line-height:1}
+.social-lbl{font-size:0.7rem;color:var(--fa);text-transform:uppercase;letter-spacing:0.08em;margin-top:0.2rem}
+.cta-btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.85rem 2.2rem;border-radius:2rem;font-size:1rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all 0.25s;border:none}
+.cta-btn-primary{background:var(--ac);color:#fff}.cta-btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(46,125,50,0.35)}
+.cta-btn-outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.4)}.cta-btn-outline:hover{transform:translateY(-1px);background:rgba(255,255,255,0.1)}
+.cta-btn-gold{background:var(--gold);color:#1C1914}.cta-btn-gold:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(200,164,92,0.35)}
+.cta-btn-dark{background:var(--ink);color:#fff}.cta-btn-dark:hover{opacity:0.88}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.5rem 4rem}.section{padding:3rem 0}.divider{height:1px;background:var(--bd);margin:1rem 0}
+.checklist-card{background:var(--warn-bg);border:1px solid rgba(216,67,21,0.15);border-left:4px solid var(--warn);border-radius:var(--rl);padding:1.75rem;margin-top:1rem}
+.checklist-card h3{margin-bottom:0.75rem;color:var(--warn)}
+.pretrip-todo{list-style:none;padding:0}
+.todo-item{display:flex;align-items:flex-start;gap:0.6rem;padding:0.5rem 0;border-bottom:1px solid rgba(216,67,21,0.1);font-size:0.92rem}.todo-item:last-child{border-bottom:none}
+.todo-item input[type=checkbox]{margin-top:0.25rem;accent-color:var(--warn)}
+.todo-deadline{font-family:var(--mono);font-size:0.72rem;font-weight:700;color:var(--warn);background:rgba(216,67,21,0.1);padding:0.15rem 0.55rem;border-radius:1rem;white-space:nowrap}
+.reminder-badge{display:inline-block;font-size:0.65rem;font-weight:600;color:var(--warn);background:var(--warn-bg);padding:0.15rem 0.55rem;border-radius:1rem;margin-left:0.5rem;white-space:nowrap}
+.weather-row{display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:1rem}
+.weather-pill{background:var(--surf);border:1px solid var(--bd);border-radius:2rem;padding:0.6rem 1.2rem;font-size:0.84rem;display:flex;align-items:center;gap:0.5rem;transition:border-color 0.2s}.weather-pill:hover{border-color:var(--ac)}
+.weather-icon{font-size:1.3rem}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.75rem;margin-top:1rem}
+.info-card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:1.25rem;transition:border-color 0.2s}.info-card:hover{border-color:var(--ac)}
+.budget-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0.75rem;margin-top:1rem}
+.budget-item{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:1.25rem 1rem;text-align:center;transition:transform 0.2s,box-shadow 0.2s}
+.budget-item:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.05);border-color:var(--ac)}
+.budget-pct{font-family:var(--serif);font-size:1.8rem;font-weight:800;color:var(--ac);line-height:1}
+.budget-lbl{font-size:0.72rem;color:var(--mu);margin-top:0.2rem;text-transform:uppercase;letter-spacing:0.06em}
+.budget-bar{height:3px;background:var(--bd);border-radius:2px;overflow:hidden;margin-top:0.4rem}.budget-fill{height:100%;background:var(--ac);border-radius:2px}
+.day-card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rl);margin-bottom:1rem;overflow:hidden;transition:transform 0.25s,box-shadow 0.25s}
+.day-card:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,0.06)}
+.day-head{padding:1.5rem 2rem;display:flex;align-items:flex-start;gap:1.25rem;background:linear-gradient(135deg,var(--ac-bg),var(--surf2));border-bottom:1px solid var(--bd)}
+.day-num{font-family:var(--serif);font-size:3.5rem;font-weight:800;color:var(--ac);line-height:1;min-width:3.5rem}
+.day-title h3{margin-bottom:0.1rem}.day-date{font-size:0.78rem;color:var(--fa)}.day-theme{display:inline-block;font-size:0.7rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-top:0.25rem}
+.day-body{padding:1.25rem 2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.day-slot{position:relative}
+.day-time{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ac);margin-bottom:0.3rem}
+.day-spot{font-weight:700;font-size:0.95rem;margin-bottom:0.2rem}
+.day-desc{font-size:0.83rem;color:var(--mu);line-height:1.55;margin-bottom:0.2rem}
+.day-tags{display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.35rem}
+.day-tag{font-size:0.62rem;padding:0.12rem 0.5rem;border-radius:1rem;font-weight:600}
+.day-tag-time{background:var(--ac-bg);color:var(--ac)}.day-tag-ticket{background:#FBF3DB;color:#956400}
+.day-tag-transport{background:#E8F0FE;color:#1565C0}.day-tag-warn{background:var(--warn-bg);color:var(--warn)}
+.day-dining{padding:0 2rem 1.25rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.75rem}
+.dining-card{background:var(--surf2);border-radius:var(--r);padding:1rem;border:1px solid var(--bd)}
+.meal-type{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);margin-bottom:0.25rem}
+.place-name{font-weight:700;font-size:0.9rem}.dish{font-size:0.78rem;color:var(--mu);margin-top:0.3rem}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.75rem;margin-top:1rem}
+.food-card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:1.25rem;transition:border-color 0.2s,transform 0.2s}
+.food-card:hover{border-color:var(--ac);transform:translateY(-1px)}
+.food-name{font-weight:700;font-size:0.95rem;margin-bottom:0.15rem}.food-meta{font-size:0.76rem;color:var(--mu)}
+.food-price{font-weight:700;color:var(--ac);margin-top:0.5rem;font-size:0.9rem}.food-note{font-size:0.78rem;color:var(--mu);margin-top:0.35rem;line-height:1.45}
+.hotel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0.75rem;margin-top:1rem}
+.hotel-card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);border-left:3px solid var(--ac);padding:1.25rem;transition:transform 0.2s,box-shadow 0.2s}
+.hotel-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.04)}
+.hotel-tier{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);margin-bottom:0.25rem}
+.hotel-name{font-weight:700;font-size:0.95rem}.hotel-area{font-size:0.78rem;color:var(--mu);margin-top:0.15rem}
+.hotel-price{font-weight:700;color:var(--ac);margin-top:0.5rem}.hotel-note{font-size:0.78rem;color:var(--mu);margin-top:0.35rem;line-height:1.45}
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0.65rem;margin-top:1rem}
+.tip-card{background:var(--ac-bg);border-radius:var(--r);padding:1.1rem;transition:transform 0.2s}.tip-card:hover{transform:translateY(-1px)}
+.tip-icon{font-size:1.3rem;margin-bottom:0.4rem}
+.map-frame{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;margin-top:1rem}
+#map{width:100%;height:420px;z-index:1}
+.route-pin{background:transparent!important;border:none!important}
+.route-pin__num{display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--ac);color:#fff;border-radius:50%;font-size:0.75rem;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.cta-block{text-align:center;padding:3.5rem 0;border-top:2px solid var(--bd)}.cta-block h2{margin-bottom:0.75rem}
+.cta-row{display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+footer{text-align:center;padding:2.5rem 1.5rem;border-top:1px solid var(--bd);color:var(--fa);font-size:0.78rem}
+.disclaimer{background:var(--surf2);border-radius:var(--r);padding:1.25rem;margin-top:1rem;font-size:0.8rem;color:var(--mu);line-height:1.6;border:1px dashed var(--bd)}
+.disclaimer strong{color:var(--warn)}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity 0.65s cubic-bezier(0.16,1,0.3,1),transform 0.65s cubic-bezier(0.16,1,0.3,1)}
+.reveal.in{opacity:1;transform:translateY(0)}
+@media(max-width:768px){.hero{padding:3rem 1.25rem 2.5rem;min-height:75vh}.hero h1{font-size:2.2rem}.hero .sub{font-size:0.92rem;max-width:100%}.hero-actions{flex-direction:column;gap:0.5rem}.hero-actions .cta-btn{justify-content:center;width:100%}.hero-stats{gap:1.25rem}.hero-stat-num{font-size:1.5rem}.hero-meta{flex-direction:column;gap:0.5rem}.day-body{grid-template-columns:1fr;gap:0.75rem}.day-head{padding:1rem 1.25rem}.day-dining{padding:0 1.25rem 1rem;grid-template-columns:1fr}.food-grid{grid-template-columns:1fr 1fr}.budget-grid{grid-template-columns:repeat(3,1fr)}.social-bar{gap:1.25rem;padding:1.5rem 1rem}.social-num{font-size:1.5rem}.wrap{padding:0 1rem 2.5rem}.section{padding:2rem 0}.cta-row{flex-direction:column;align-items:stretch}.cta-row .cta-btn{justify-content:center}.info-grid{grid-template-columns:1fr 1fr}#map{height:320px}}
+@media(max-width:420px){.food-grid{grid-template-columns:1fr}.budget-grid{grid-template-columns:repeat(2,1fr)}.tips-grid{grid-template-columns:1fr}.info-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-bg-decor"></div>
+  <div class="hero-mountain"></div>
+  <div class="hero-content reveal">
+    <div class="badge">AI 深度调研编排 · 实时网络搜索 · 3 天精编行程</div>
+    <h1>征服张家界<span class="hero-soft">三天两晚，云海之上的阿凡达秘境</span></h1>
+    <p class="sub">武陵源峰林 + 天门山云端栈道 + 大峡谷玻璃桥。AI 为你搜索最新景点美食、安排合理动线、考虑天气与体力——就像一位本地朋友为你定制的专属攻略。</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">7 月出发（雨后云海最佳期）</div>
+      <div class="hero-meta-item">中等强度 · 日均 15000 步</div>
+      <div class="hero-meta-item">人均 1400-2200</div>
+    </div>
+    <div class="hero-actions">
+      <a href="#itinerary" class="cta-btn cta-btn-primary">查看逐日行程</a>
+      <a href="#checklist" class="cta-btn cta-btn-gold">出发前待办清单</a>
+      <a href="#map-section" class="cta-btn cta-btn-outline">交互地图</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hero-stat-num">3 天</div><div class="hero-stat-label">深度精编</div></div>
+      <div><div class="hero-stat-num">8 个</div><div class="hero-stat-label">核心景点</div></div>
+      <div><div class="hero-stat-num">6 家</div><div class="hero-stat-label">美食推荐</div></div>
+      <div><div class="hero-stat-num">1400-2200</div><div class="hero-stat-label">人均预算参考</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="social-bar">
+  <div class="social-item"><div class="social-num">3天</div><div class="social-lbl">核心景区全覆盖</div></div>
+  <div class="social-item"><div class="social-num">AI</div><div class="social-lbl">实时网络搜索编排</div></div>
+  <div class="social-item"><div class="social-num">8个</div><div class="social-lbl">精编景点</div></div>
+  <div class="social-item"><div class="social-num">6家</div><div class="social-lbl">地道美食</div></div>
+  <div class="social-item"><div class="social-num">交互</div><div class="social-lbl">地图+行前提醒</div></div>
+</div>
+
+<div class="wrap">
+
+<div class="section reveal" id="checklist">
+  <span class="label">出发前待办清单</span>
+  <h2>提前准备，无忧出发</h2>
+  <p class="body">以下基于 2026 年 7 月旺季情况整理，建议逐项核对。点击复选框标记完成。</p>
+  <div class="checklist-card">
+    <h3>倒计时提醒</h3>
+    <div id="reminders-list">计算中...</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section reveal">
+  <span class="label">出行天气</span>
+  <h2>7 月张家界 · 雨季中的仙境</h2>
+  <p class="body">7 月平均高温 36°C / 低温 25°C，湿度 70-80%。午后常有短时雷暴，上午与傍晚凉爽。山顶比市区低 6-8°C，黄龙洞内恒温 16°C。</p>
+  <p class="body" style="margin-top:0.5rem;color:var(--warn)">7 月降雨充沛，雨后云雾缭绕景色最佳。雷暴天气请勿登山，出行前关注「张家界气象」公众号预警。</p>
+  <div class="weather-row">
+    <div class="weather-pill"><span class="weather-icon">气温</span> 7月 36°C/25°C，山顶低6-8°C</div>
+    <div class="weather-pill"><span class="weather-icon">降雨</span> 午后雷暴，雨后云雾最美</div>
+    <div class="weather-pill"><span class="weather-icon">穿搭</span> 速干短装+防滑鞋+雨衣+薄外套</div>
+    <div class="weather-pill"><span class="weather-icon">支付</span> 微信/支付宝全覆盖，备少量现金</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+<div class="section reveal">
+  <span class="label">预算参考</span>
+  <h2>花费一目了然</h2>
+  <p class="body">以下为人均参考预算（不含往返大交通）。旺季住宿价格上浮 20-50%，建议提前预订。</p>
+  <div class="budget-grid">
+    <div class="budget-item"><div class="budget-pct">38%</div><div class="budget-lbl">门票 (3大景区)</div><div class="budget-bar"><div class="budget-fill" style="width:38%"></div></div><div class="small" style="margin-top:0.3rem">684</div><div class="small">森林公园228+天门山278+大峡谷178</div></div>
+    <div class="budget-item"><div class="budget-pct">25%</div><div class="budget-lbl">住宿 (2晚)</div><div class="budget-bar"><div class="budget-fill" style="width:25%"></div></div><div class="small" style="margin-top:0.3rem">400-800</div><div class="small">武陵源中档民宿</div></div>
+    <div class="budget-item"><div class="budget-pct">18%</div><div class="budget-lbl">餐饮 (3天)</div><div class="budget-bar"><div class="budget-fill" style="width:18%"></div></div><div class="small" style="margin-top:0.3rem">300-500</div><div class="small">三下锅+土家菜+小吃</div></div>
+    <div class="budget-item"><div class="budget-pct">10%</div><div class="budget-lbl">景区小交通</div><div class="budget-bar"><div class="budget-fill" style="width:10%"></div></div><div class="small" style="margin-top:0.3rem">180</div><div class="small">百龙天梯+索道+扶梯</div></div>
+    <div class="budget-item"><div class="budget-pct">9%</div><div class="budget-lbl">交通与其他</div><div class="budget-bar"><div class="budget-fill" style="width:9%"></div></div><div class="small" style="margin-top:0.3rem">200-300</div><div class="small">市内交通+纪念品</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+<div class="section reveal" id="itinerary">
+  <span class="label">逐日行程</span>
+  <h2>每天都有新发现</h2>
+  <p class="body" style="margin-bottom:1.5rem">景点按地理邻近+体力节奏编排，上午户外、下午适度、晚上休闲，动线顺畅不赶路。</p>
+
+<div class="day-card reveal">
+  <div class="day-head">
+    <div class="day-num">01</div>
+    <div class="day-title">
+      <h3>Day 1 · 建议周一/周二出发</h3>
+      <div class="day-theme">阿凡达秘境 · 峰林奇观</div>
+      <div class="small" style="margin-top:0.35rem">7:00 前到武陵源标志门入园，避开 80% 旅行团 | 山顶温差大，带薄外套；雨后石阶湿滑</div>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="day-slot">
+      <div class="day-time">上午 · 07:00-12:00</div>
+      <div class="day-spot">百龙天梯 → 袁家界 <span class="reminder-badge">提前3天订</span></div>
+      <div class="day-desc">乘世界最高户外电梯（326m/1分28秒）直上山顶。漫步袁家界：哈利路亚山（《阿凡达》悬浮山原型）、迷魂台全景、天下第一自然石桥。</div>
+      <div class="day-tags"><span class="day-tag day-tag-ticket">百龙天梯 ¥72</span><span class="day-tag day-tag-time">建议 7:00 前入园</span></div>
+    </div>
+    <div class="day-slot">
+      <div class="day-time">下午 · 13:00-17:00</div>
+      <div class="day-spot">天子山 → 天子山索道下山</div>
+      <div class="day-desc">乘环保车至天子山自然保护区。御笔峰、仙女散花、贺龙公园——雨后云海出现概率极高，是张家界最壮观的观景台。索道下山可览群峰连绵。</div>
+      <div class="day-tags"><span class="day-tag day-tag-ticket">索道 ¥72</span><span class="day-tag day-tag-time">云海最佳观赏点</span></div>
+    </div>
+    <div class="day-slot">
+      <div class="day-time">晚上 · 18:00-21:00</div>
+      <div class="day-spot">溪布老街 · 土家三下锅</div>
+      <div class="day-desc">武陵源区溪布老街逛夜市。品尝土家族招牌三下锅——腊肉+肥肠+豆腐干锅慢炖，配一碗葛粉炒腊肉。</div>
+      <div class="day-tags"><span class="day-tag day-tag-transport">印象老灶台 ¥86/人</span></div>
+    </div>
+  </div>
+  <div class="day-dining">
+    <div class="dining-card"><div class="meal-type">午餐</div><div class="place-name">袁家界游客中心餐厅</div><div class="dish">土家腊肉套餐 ¥48 · 岩耳炖土鸡 ¥68</div></div>
+    <div class="dining-card"><div class="meal-type">晚餐</div><div class="place-name">印象老灶台三下锅（标志门店）</div><div class="dish">招牌三下锅 ¥128/锅 · 蒿子粑粑 ¥18</div></div>
+  </div>
+</div>
+
+<div class="day-card reveal">
+  <div class="day-head">
+    <div class="day-num">02</div>
+    <div class="day-title">
+      <h3>Day 2</h3>
+      <div class="day-theme">云端漫步 · 天门洞开</div>
+      <div class="small" style="margin-top:0.35rem">选 A 线（索道上山+公路下山），不走回头路 | 6:30 到索道站排队！晚了排队 2 小时+ | 西线玻璃栈道需租鞋套 ¥5</div>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="day-slot">
+      <div class="day-time">上午 · 06:30-12:00</div>
+      <div class="day-spot">天门山索道 → 西线玻璃栈道 → 鬼谷栈道 <span class="reminder-badge">提前7天订</span></div>
+      <div class="day-desc">世界最长高山客运索道（7455m/28min）直达山顶。西线玻璃栈道悬于 1400m 绝壁之上，脚下万丈深渊。鬼谷栈道沿悬崖蜿蜒，云雾中如临仙境。</div>
+      <div class="day-tags"><span class="day-tag day-tag-ticket">A线套票 ¥278</span><span class="day-tag day-tag-warn">提前7天购票</span><span class="day-tag day-tag-time">6:30前排队</span></div>
+    </div>
+    <div class="day-slot">
+      <div class="day-time">下午 · 13:00-17:00</div>
+      <div class="day-spot">天门山寺 → 天门洞 → 99道弯</div>
+      <div class="day-desc">天门山寺小憩后前往天门洞——世界最高天然穿山溶洞（131.5m）。可挑战 999 级天梯（或乘穿山扶梯 ¥32）。乘景区大巴体验 99 道弯通天大道下山。</div>
+      <div class="day-tags"><span class="day-tag day-tag-ticket">穿山扶梯 ¥32</span><span class="day-tag day-tag-transport">99道弯大巴</span><span class="day-tag day-tag-warn">晕车备药</span></div>
+    </div>
+    <div class="day-slot">
+      <div class="day-time">晚上 · 18:00-21:00</div>
+      <div class="day-spot">张家界市区 · 72 奇楼灯光秀</div>
+      <div class="day-desc">返回市区，打卡 72 奇楼（土家族吊脚楼群）夜景灯光秀。晚餐推荐胡师傅三下锅子午路总店，连本地人都排队。</div>
+      <div class="day-tags"><span class="day-tag day-tag-transport">胡师傅 ¥57/人</span></div>
+    </div>
+  </div>
+  <div class="day-dining">
+    <div class="dining-card"><div class="meal-type">午餐</div><div class="place-name">天门山寺素斋/山顶餐厅</div><div class="dish">素斋套餐 ¥38 · 葛根粉 ¥15</div></div>
+    <div class="dining-card"><div class="meal-type">晚餐</div><div class="place-name">胡师傅三下锅（子午路总店）</div><div class="dish">招牌三下锅 ¥88/锅 · 擂辣椒皮蛋 ¥22 · 土家腊肉 ¥58</div></div>
+  </div>
+</div>
+
+<div class="day-card reveal">
+  <div class="day-head">
+    <div class="day-num">03</div>
+    <div class="day-title">
+      <h3>Day 3</h3>
+      <div class="day-theme">峡谷飞渡 · 金溪收官</div>
+      <div class="small" style="margin-top:0.35rem">大峡谷玻璃桥需提前 3 天预约时段 | 金鞭溪野生猕猴多——勿投喂、勿挑逗 | 体力有限可跳过金鞭溪，改去黄龙洞</div>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="day-slot">
+      <div class="day-time">上午 · 08:00-12:00</div>
+      <div class="day-spot">大峡谷玻璃桥 → 神泉湖游船 <span class="reminder-badge">提前3天订</span></div>
+      <div class="day-desc">世界最高峡谷玻璃桥，悬空 300m，桥面透明如无物。可选高空滑索/VR 飞跃（另付费）。桥下神泉湖游船，峡谷间泛舟。</div>
+      <div class="day-tags"><span class="day-tag day-tag-ticket">B线套票 ¥178</span><span class="day-tag day-tag-warn">提前3天预约</span><span class="day-tag day-tag-transport">滑索另付 ¥80</span></div>
+    </div>
+    <div class="day-slot">
+      <div class="day-time">下午 · 13:00-16:00</div>
+      <div class="day-spot">金鞭溪 7.5km 徒步</div>
+      <div class="day-desc">返回森林公园南门，沿金鞭溪徒步。溪水清澈见底，两岸奇峰林立，途经神鹰护鞭、千里相会等景点。野生猕猴成群出没，可爱但机敏。</div>
+      <div class="day-tags"><span class="day-tag day-tag-warn">勿喂猴！</span><span class="day-tag day-tag-time">防滑鞋必备</span></div>
+    </div>
+    <div class="day-slot">
+      <div class="day-time">下午备选 · 13:00-16:00</div>
+      <div class="day-spot">黄龙洞（雨天备选）</div>
+      <div class="day-desc">若遇雨天，金鞭溪湿滑难行。改去黄龙洞——中国最美溶洞之一，恒温 16°C，钟乳石千姿百态，室内游览不受天气影响。</div>
+      <div class="day-tags"><span class="day-tag day-tag-ticket">门票约 ¥100</span><span class="day-tag day-tag-time">洞内16°C</span></div>
+    </div>
+  </div>
+  <div class="day-dining">
+    <div class="dining-card"><div class="meal-type">午餐</div><div class="place-name">大峡谷景区餐厅 / 武陵源城区</div><div class="dish">湘西米粉 ¥25 · 酸萝卜 ¥8</div></div>
+    <div class="dining-card"><div class="meal-type">晚餐（返程前）</div><div class="place-name">张家界市区 · 百味三下锅</div><div class="dish">金牌三下锅 ¥78 · 湘西米豆腐 ¥18</div></div>
+  </div>
+</div>
+
+</div>
+
+<div class="divider"></div>
+<div class="section reveal">
+  <span class="label">美食推荐</span>
+  <h2>张家界必吃榜</h2>
+  <p class="body" style="margin-bottom:1.25rem">AI 从真实攻略与点评中精选的地道餐厅与招牌菜</p>
+  <div class="food-grid">
+    <div class="food-card"><div class="food-name">土家三下锅</div><div class="food-meta">土家族招牌菜 / 武陵源/市区均有</div><div class="food-price">¥40-128</div><div class="food-note">腊肉+肥肠+豆腐干锅，麻辣鲜香。推荐：富正毅（¥40/人）、胡师傅（¥57/人）</div></div>
+    <div class="food-card"><div class="food-name">岩耳炖土鸡</div><div class="food-meta">武陵源山珍 / 袁家界/天子山</div><div class="food-price">¥68-98</div><div class="food-note">岩耳只生长在张家界砂岩上，炖土鸡鲜美滋补</div></div>
+    <div class="food-card"><div class="food-name">蒿子粑粑</div><div class="food-meta">土家小吃 / 各餐厅均有</div><div class="food-price">¥12-18</div><div class="food-note">清明前后最正宗，野菜清香，外酥里糯</div></div>
+    <div class="food-card"><div class="food-name">湘西米豆腐</div><div class="food-meta">特色凉菜 / 市区/武陵源</div><div class="food-price">¥15-22</div><div class="food-note">米浆制成，Q弹爽滑，佐以辣椒蒜泥，酸辣开胃</div></div>
+    <div class="food-card"><div class="food-name">葛根粉/葛粉炒腊肉</div><div class="food-meta">张家界特产 / 天门山/武陵源</div><div class="food-price">¥15-48</div><div class="food-note">葛根清热解暑，爬山后冲一碗葛根粉非常解渴</div></div>
+    <div class="food-card"><div class="food-name">酸萝卜</div><div class="food-meta">土家配菜 / 各湘菜馆</div><div class="food-price">¥8-15</div><div class="food-note">酸辣脆爽，吃三下锅必备解腻小菜</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+<div class="section reveal">
+  <span class="label">住宿推荐</span>
+  <h2>武陵源区 · 住在风景里</h2>
+  <p class="body" style="margin-bottom:1rem">推荐住在武陵源东门（标志门）附近，步行可达景区入口，周边餐饮配套齐全。</p>
+  <div class="hotel-grid">
+    <div class="hotel-card"><div class="hotel-tier">经济</div><div class="hotel-name">仙踪林 Villa·新中式山景美宿</div><div class="hotel-area">武陵源东门/宝峰湖旁</div><div class="hotel-price">¥150-300/晚</div><div class="hotel-note">依山而建，院子大停车方便，15间客房</div></div>
+    <div class="hotel-card"><div class="hotel-tier">经济</div><div class="hotel-name">毛噶小居客栈</div><div class="hotel-area">武陵源东门/高云路</div><div class="hotel-price">¥150-200/晚</div><div class="hotel-note">土家族民居改造，独立院落，山泉水</div></div>
+    <div class="hotel-card"><div class="hotel-tier">中档</div><div class="hotel-name">翠岭逸墅度假原生态民宿</div><div class="hotel-area">武陵源东门附近</div><div class="hotel-price">¥300-500/晚</div><div class="hotel-note">评分 4.7，有泳池、KTV、烧烤，40-50㎡大房间</div></div>
+    <div class="hotel-card"><div class="hotel-tier">中档</div><div class="hotel-name">宋风明雨精品度假民宿</div><div class="hotel-area">武陵源溪布街</div><div class="hotel-price">¥400-600/晚</div><div class="hotel-note">宋代风格设计，仅 8 间客房，管家服务</div></div>
+    <div class="hotel-card"><div class="hotel-tier">高端</div><div class="hotel-name">栖石里洞穴民宿</div><div class="hotel-area">武陵源东门附近</div><div class="hotel-price">¥700-1500/晚</div><div class="hotel-note">洞穴野奢，270°全景落地窗，全屋智能+地暖</div></div>
+    <div class="hotel-card"><div class="hotel-tier">高端</div><div class="hotel-name">梓山漫居（国家甲级民宿）</div><div class="hotel-area">梓木岗高端民宿区</div><div class="hotel-price">¥800-2000/晚</div><div class="hotel-note">国家甲级民宿，游客平均停留 3-4 天</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+<div class="section reveal">
+  <span class="label">实用贴士</span>
+  <h2>避坑指南</h2>
+  <div class="tips-grid">
+    <div class="tip-card"><div class="tip-icon">提前购票</div><h4>提前购票</h4><p style="font-size:0.78rem;color:var(--mu);line-height:1.45">天门山和大峡谷玻璃桥需网上提前购票并选时段。森林公园门票 4 天有效，可多次进出。</p></div>
+    <div class="tip-card"><div class="tip-icon">防滑鞋</div><h4>防滑徒步鞋</h4><p style="font-size:0.78rem;color:var(--mu);line-height:1.45">山区石板路雨后湿滑，切勿穿高跟鞋/拖鞋。建议带登山杖。</p></div>
+    <div class="tip-card"><div class="tip-icon">雨衣</div><h4>带雨衣别带伞</h4><p style="font-size:0.78rem;color:var(--mu);line-height:1.45">山上风大撑伞不便且危险。轻便折叠雨衣+防水鞋套是最佳搭档。</p></div>
+    <div class="tip-card"><div class="tip-icon">防猴</div><h4>金鞭溪防猴</h4><p style="font-size:0.78rem;color:var(--mu);line-height:1.45">勿投喂、勿挑逗猕猴。手机、眼镜、食物收好——猴子会抢。</p></div>
+    <div class="tip-card"><div class="tip-icon">外套</div><h4>山顶带外套</h4><p style="font-size:0.78rem;color:var(--mu);line-height:1.45">山顶比市区低 6-8°C，黄龙洞内恒温 16°C。薄外套必备。</p></div>
+    <div class="tip-card"><div class="tip-icon">晕车药</div><h4>晕车药备好</h4><p style="font-size:0.78rem;color:var(--mu);line-height:1.45">天门山 99 道弯盘山路极绕，易晕车者提前半小时服晕车药。</p></div>
+    <div class="tip-card"><div class="tip-icon">防骗</div><h4>别信路边导游</h4><p style="font-size:0.78rem;color:var(--mu);line-height:1.45">景区门口「50 元导游」多为骗子。联系正规旅行社签电子合同。</p></div>
+    <div class="tip-card"><div class="tip-icon">App</div><h4>必备 App</h4><p style="font-size:0.78rem;color:var(--mu);line-height:1.45">「张家界气象」公众号查天气；携程/美团购票；百度地图查交通。</p></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+<div class="section reveal" id="map-section">
+  <span class="label">交互地图</span>
+  <h2>张家界行程路线</h2>
+  <p class="body" style="margin-bottom:1rem">点击标记查看景点详情与导航链接，虚线为建议路线顺序。</p>
+  <div class="map-frame"><div id="map"></div></div>
+</div>
+
+<div class="cta-block reveal">
+  <h2>准备好了，随时出发</h2>
+  <p class="body" style="margin:0 auto 1.5rem">把这份张家界攻略保存下来——收藏页面、打印带走、或分享给同行伙伴。</p>
+  <div class="cta-row">
+    <a href="#checklist" class="cta-btn cta-btn-primary">查看待办清单</a>
+    <a href="#" onclick="window.print();return false" class="cta-btn cta-btn-gold">打印这份攻略</a>
+    <a href="#map-section" class="cta-btn cta-btn-dark">打开地图</a>
+  </div>
+</div>
+
+</div>
+
+<footer>
+  <div class="disclaimer" style="max-width:880px;margin:0 auto 1.5rem;text-align:left">
+    <strong>免责声明：</strong>本页全部信息（天气、航班、酒店、餐厅、景点、门票、价格、营业时间、评分、活动等）均为 AI 基于公开资料整理的参考建议，可能不准确或已过时，不保证与实时情况一致。请务必在官方渠道 / 订票订房 / 地图等 App 上核实后再做决定或前往。景区票价、营业时间以各景区官网公告为准。
+  </div>
+  <p>旅行时光机 · 张家界 3 日深度游 · AI 实时搜索编排</p>
+  <p style="margin-top:0.25rem">数据来源：联网搜索整理（参考 · 可能过时）&middot; 地图引擎：Leaflet + OpenStreetMap</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ═══ reminders.js (inline) ═══
+function escapeHTML(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+function computeReminders(startDateISO,items){return items.map(function(it){var d=new Date(startDateISO+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-it.leadDays);return{item:it.item,leadDays:it.leadDays,deadline:d.toISOString().slice(0,10)}}).sort(function(a,b){return a.deadline<b.deadline?-1:a.deadline>b.deadline?1:0})}
+function renderChecklistHTML(reminders){var lis=reminders.map(function(r){return'<li class="todo-item"><input type="checkbox"> <span class="todo-deadline">'+r.deadline+'</span> <span class="todo-text">'+escapeHTML(r.item)+'</span></li>'}).join("");return'<ul class="pretrip-todo">'+lis+"</ul>"}
+</script>
+<script>
+// ═══ map.js (inline) ═══
+function buildNavLink(lat,lng,label){return"geo:"+lat+","+lng+"?q="+lat+","+lng+"("+encodeURIComponent(label)+")"}
+function initTravelMap(elementId,points){var map=L.map(elementId);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"(c) OpenStreetMap contributors",maxZoom:19}).addTo(map);points.forEach(function(p,i){var icon=L.divIcon({className:"route-pin",html:'<span class="route-pin__num">'+(i+1)+"</span>",iconSize:[28,28],iconAnchor:[14,14]});L.marker([p.lat,p.lng],{icon:icon}).addTo(map).bindPopup("<b>"+(i+1)+". "+escapeHTML(p.name)+"</b><br>"+(p.time?escapeHTML(p.time)+"<br>":"")+'<a href="'+buildNavLink(p.lat,p.lng,p.name)+'">打开导航</a>')});var coords=points.map(function(p){return[p.lat,p.lng]});if(coords.length>1){L.polyline(coords,{dashArray:"6 8",weight:2,color:"#2E7D32"}).addTo(map)}map.fitBounds(coords.length?coords:[[0,0]],{padding:[30,30]})}
+</script>
+<script>
+// ═══ Initialize ═══
+var remindersData = [
+  {"item":"天门山A线索道票","leadDays":7},
+  {"item":"张家界国家森林公园门票","leadDays":3},
+  {"item":"大峡谷玻璃桥B线票","leadDays":3},
+  {"item":"武陵源区酒店/民宿","leadDays":14},
+  {"item":"往返张家界高铁/机票","leadDays":15}
+];
+var computed = computeReminders("2026-07-15", remindersData);
+document.getElementById("reminders-list").innerHTML = renderChecklistHTML(computed);
+
+var mapPoints = [
+  {"lat":29.3457,"lng":110.5450,"name":"武陵源标志门(东门)","time":"Day 1 上午"},
+  {"lat":29.3532,"lng":110.4563,"name":"百龙天梯","time":"Day 1 上午"},
+  {"lat":29.3498,"lng":110.4425,"name":"袁家界(哈利路亚山)","time":"Day 1 上午"},
+  {"lat":29.4096,"lng":110.4270,"name":"天子山(御笔峰)","time":"Day 1 下午"},
+  {"lat":29.1226,"lng":110.4789,"name":"天门山索道站","time":"Day 2 上午"},
+  {"lat":29.0518,"lng":110.4835,"name":"天门洞","time":"Day 2 下午"},
+  {"lat":29.4282,"lng":110.6981,"name":"大峡谷玻璃桥","time":"Day 3 上午"},
+  {"lat":29.3269,"lng":110.5404,"name":"金鞭溪","time":"Day 3 下午"}
+];
+
+document.addEventListener("DOMContentLoaded", function() {
+  initTravelMap("map", mapPoints);
+});
+
+// Reveal animations
+var io = new IntersectionObserver(function(es) {
+  es.forEach(function(e) {
+    if (e.isIntersecting) e.target.classList.add("in");
+  });
+}, {threshold: 0.08});
+document.querySelectorAll(".reveal").forEach(function(el) { io.observe(el); });
+</script>
+</body></html>

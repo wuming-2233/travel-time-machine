@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 敏感文件 — API Key 在这里，绝对不能上传！
+start_server.bat
+restart_server.py
+*.ps1
+.env
+
+# 视频文件太大，不上传 (用静态图片替代)
+*.mp4
+
+# 数据库 (运行时自动创建)
+data/
+
+# IDE
+.vscode/
+.idea/
+
+# 临时文件
+test_*.html
+*.docx
+build_*.py
+write_renderer.py

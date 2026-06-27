@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅行时光机</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<nav class="top-nav">
+  <a href="index.html" class="nav-brand">旅行时光机</a>
+
+  <!-- 音乐播放器 -->
+  <div class="nav-music" id="nav-music">
+    <span class="music-trigger" id="music-trigger">
+      <svg class="music-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/>
+        <circle cx="6" cy="18" r="3"/>
+        <circle cx="18" cy="16" r="3"/>
+      </svg>
+      <span class="music-particle p1"></span>
+      <span class="music-particle p2"></span>
+      <span class="music-particle p3"></span>
+      <span class="music-ring r1"></span>
+      <span class="music-ring r2"></span>
+    </span>
+    <div class="music-dropdown" id="music-dropdown">
+      <div class="music-dropdown-header">🎵 背景音乐</div>
+      <div class="music-now-playing" id="music-now-playing">未在播放</div>
+      <div class="music-controls">
+        <button class="music-btn" id="music-btn-play" onclick="toggleMusic()" title="播放/暂停">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+        </button>
+        <button class="music-btn" id="music-btn-prev" onclick="prevTrack()" title="上一首">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,12 18,4 18,20"/><rect x="3" y="4" width="3" height="16"/></svg>
+        </button>
+        <button class="music-btn" id="music-btn-next" onclick="nextTrack()" title="下一首">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 18,12 6,20"/><rect x="18" y="4" width="3" height="16"/></svg>
+        </button>
+      </div>
+      <div class="music-playlist" id="music-playlist"></div>
+    </div>
+  </div>
+
+  <div class="nav-history" id="nav-history">
+    <span class="history-trigger">
+      历史
+      <svg class="history-chevron" width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <div class="history-dropdown" id="history-dropdown">
+      <div class="history-dropdown-inner" id="history-dropdown-inner">
+        <div class="history-dropdown-empty">加载中...</div>
+      </div>
+      <a href="history.html" class="history-dropdown-all">查看全部 →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- 首屏 Hero（自然纪录片海报风格） -->
+<section class="hero-screen">
+  <!-- 背景风景图（线上用 Unsplash 图片 + 渐变兜底） -->
+  <div class="hero-video hero-static-bg"></div>
+  <!-- 标题 -->
+  <div class="hero-top-title">旅行时光机</div>
+  <div class="hero-subtitle">选择远方，或者让它选择你</div>
+
+  <!-- 目的地卡片（可折叠堆叠） -->
+  <div class="dest-stack collapsed" id="destStack">
+    <div class="dest-stack-toggle" onclick="toggleDestStack()" title="展开目的地">
+      <svg class="toggle-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span class="toggle-label">目的地</span>
+    </div>
+    <div class="dest-card-row" id="destCardRow">
+      <div class="dest-card dest-card-search" id="card-search" onclick="focusSearch()">
+        <div class="card-city-cn">🔍 自选</div>
+      </div>
+      <div class="dest-card dest-card-tokyo" onclick="pickDest('东京')">
+        <div class="card-city-cn">东京</div>
+        <div class="card-city-en">Tokyo</div>
+      </div>
+      <div class="dest-card dest-card-paris" onclick="pickDest('巴黎')">
+        <div class="card-city-cn">巴黎</div>
+        <div class="card-city-en">Paris</div>
+      </div>
+      <div class="dest-card dest-card-iceland" onclick="pickDest('冰岛')">
+        <div class="card-city-cn">冰岛</div>
+        <div class="card-city-en">Iceland</div>
+      </div>
+      <div class="dest-card dest-card-nyc" onclick="pickDest('纽约')">
+        <div class="card-city-cn">纽约</div>
+        <div class="card-city-en">New York</div>
+      </div>
+      <div class="dest-card dest-card-bali" onclick="pickDest('巴厘岛')">
+        <div class="card-city-cn">巴厘岛</div>
+        <div class="card-city-en">Bali</div>
+      </div>
+      <div class="dest-card dest-card-rome" onclick="pickDest('罗马')">
+        <div class="card-city-cn">罗马</div>
+        <div class="card-city-en">Rome</div>
+      </div>
+      <div class="dest-card dest-card-random" onclick="switchMode('random')">
+        <div class="card-city-cn">🎯 随缘</div>
+        <div class="card-city-en">Surprise Me</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll-hint" onclick="document.getElementById('planner').scrollIntoView({behavior:'smooth'})">
+    <span>探索</span>
+    <svg width="14" height="14" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</section>
+
+<!-- 内容区（首屏以下） -->
+<div class="page-wrapper" id="planner">
+
+  <!-- 模式选择 — 分段控制器 -->
+  <div class="segmented-control-wrapper" data-entrance>
+    <div class="segmented-control" id="segmented-control">
+      <div class="segmented-item selected" onclick="switchMode('quick',false)" data-mode="quick">快速模式</div>
+      <div class="segmented-item" onclick="switchMode('deep',false)" data-mode="deep">深度定制</div>
+      <div class="segmented-item" onclick="switchMode('random',false)" data-mode="random">随机抽签</div>
+    </div>
+  </div>
+
+  <!-- 随机抽签面板 -->
+  <div id="random-panel" style="display:none;margin-top:var(--sp-lg)">
+    <div class="card-outer">
+      <div class="card-inner">
+        <div class="form-group" style="margin-bottom:var(--sp-sm)">
+          <label>选择国家（可选，不限则全球随机）</label>
+          <input type="text" id="country-search" class="country-search-input" placeholder="输入国家名称筛选，留空则不限..." autocomplete="off">
+        </div>
+        <div class="country-grid" id="country-grid"></div>
+        <button class="btn btn-primary btn-lg btn-wide" onclick="drawCity()" style="margin-top:var(--sp-md)">
+          <span>🎯 抽签</span>
+        </button>
+        <div id="random-result" style="display:none;margin-top:var(--sp-md)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 输入表单 -->
+  <div class="card-outer" id="main-form-card" style="margin-top:var(--sp-lg)" data-entrance>
+    <div class="card-inner">
+      <div class="form-group" id="city-group">
+        <label>目的地</label>
+        <input type="text" id="city" placeholder="东京、巴黎、成都..." required>
+      </div>
+
+      <div id="quick-fields">
+        <div class="form-group">
+          <label>天数</label>
+          <select id="days">
+            <option value="1">1 天</option><option value="2">2 天</option>
+            <option value="3" selected>3 天</option><option value="5">5 天</option>
+            <option value="7">7 天</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="deep-fields" style="display:none">
+        <div style="display:flex;gap:12px">
+          <div class="form-group" style="flex:1"><label>出发</label><input type="date" id="start-date"></div>
+          <div class="form-group" style="flex:1"><label>返程</label><input type="date" id="end-date"></div>
+        </div>
+        <div class="form-group"><label>预算（元）</label><input type="number" id="budget" placeholder="可不填" min="500"></div>
+        <div class="form-group">
+          <label>偏好</label>
+          <div class="tag-row" id="pref-tags">
+            <span class="tag-chip" data-tag="美食">美食</span>
+            <span class="tag-chip" data-tag="人文">人文</span>
+            <span class="tag-chip" data-tag="打卡">打卡</span>
+            <span class="tag-chip" data-tag="亲子">亲子</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>想去的地方（可选，逗号分隔）</label>
+          <input type="text" id="must-see" placeholder="如：银座、浅草寺、秋叶原">
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-lg btn-wide" id="submit-btn" onclick="submitPlan()" style="margin-top:var(--sp-sm)">
+        <span>生成旅行杂志</span>
+        <span class="btn-arrow">&#8594;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 进度区（生成时显示） -->
+  <div id="progress-area" style="display:none;margin-top:var(--sp-xl)">
+    <h2>正在编排行程</h2>
+    <p class="body-text" id="status-text">准备中...</p>
+    <div class="progress-track"><div class="progress-fill" id="pct-bar" style="width:0%"></div></div>
+    <div class="progress-pct" id="progress-pct">0%</div>
+    <div class="step-list" id="steps">
+      <div class="step-item" data-step="1"><span class="step-dot"></span><span class="step-label">抓取天气数据</span></div>
+      <div class="step-item" data-step="2"><span class="step-dot"></span><span class="step-label">获取城市信息</span></div>
+      <div class="step-item" data-step="3"><span class="step-dot"></span><span class="step-label">搜索景点与美食</span></div>
+      <div class="step-item" data-step="4"><span class="step-dot"></span><span class="step-label">AI 编排逐日行程</span></div>
+      <div class="step-item" data-step="5"><span class="step-dot"></span><span class="step-label">生成旅行杂志</span></div>
+      <div class="step-item" data-step="6"><span class="step-dot"></span><span class="step-label">保存完成</span></div>
+    </div>
+    <div id="done-block" style="display:none;text-align:center;margin-top:var(--sp-lg)">
+      <a id="report-link" href="#" class="btn btn-primary btn-lg" target="_blank">打开旅行杂志 <span class="btn-arrow">&#8594;</span></a>
+    </div>
+    <div id="error-block" style="display:none;text-align:center;margin-top:var(--sp-lg);color:#9F2F2D"></div>
+  </div>
+
+  <!-- 功能介绍 -->
+  <div class="features-section" data-entrance>
+    <h2 class="features-heading">为什么选择旅行时光机</h2>
+    <div class="features-grid">
+      <div class="feature-card" data-entrance>
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        </div>
+        <h3>实时联网搜索</h3>
+        <p>直接抓取网页最新攻略与资讯，确保你看到的景点、美食、天气都是当下有效的信息，而非过时的训练数据。</p>
+      </div>
+      <div class="feature-card" data-entrance>
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>AI 深度编排</h3>
+        <p>输入日期、预算、偏好，AI 为你逐日编排完整行程——从早到晚的时间轴、点到点交通、预订提醒，一应俱全。</p>
+      </div>
+      <div class="feature-card" data-entrance>
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+        </div>
+        <h3>精美旅行杂志</h3>
+        <p>每份行程自动生成图文并茂的专属杂志页面，含地图、时间轴、美食推荐，可随时回看、导出日历，永久保存。</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 固定悬浮生成指示器 -->
+<div class="gen-indicator" id="gen-indicator">
+  <div class="gen-indicator-inner">
+    <svg class="gen-spinner" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="32"/>
+    </svg>
+    <svg class="gen-check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span class="gen-indicator-pct" id="gen-indicator-pct"></span>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+let currentMode = 'quick';
+let currentSource = null;
+let lastPlanId = parseInt(sessionStorage.getItem("lastPlanId")) || null;
+
+// ── Helpers ──
+async function api(path, opts={}) {
+  const resp = await fetch(API+path, {headers:{'Content-Type':'application/json'},...opts});
+  const data = await resp.json().catch(()=>null);
+  if (!resp.ok) throw new Error((data&&data.detail)||`HTTP ${resp.status}`);
+  return data;
+}
+function toast(m,t='error') {
+  const el=document.createElement('div'); el.className=`toast toast-${t}`; el.textContent=m;
+  document.body.appendChild(el); setTimeout(()=>el.remove(),3000);
+}
+
+// ── Nav history dropdown ──
+let _navTrips = [];
+const navHistory = document.getElementById('nav-history');
+const historyTrigger = navHistory.querySelector('.history-trigger');
+
+// Click toggle
+historyTrigger.addEventListener('click', (e) => {
+  e.stopPropagation();
+  navHistory.classList.toggle('open');
+  if (navHistory.classList.contains('open')) loadNavHistory();
+});
+// Hover open (desktop)
+navHistory.addEventListener('mouseenter', () => {
+  navHistory.classList.add('open');
+  loadNavHistory();
+});
+navHistory.addEventListener('mouseleave', () => {
+  navHistory.classList.remove('open');
+});
+// Click outside to close
+document.addEventListener('click', () => navHistory.classList.remove('open'));
+
+async function loadNavHistory() {
+  try {
+    _navTrips = await api('/history');
+    renderNavDropdown();
+  } catch(e) { /* silent */ }
+}
+function renderNavDropdown() {
+  const inner = document.getElementById('history-dropdown-inner');
+  if (!_navTrips.length) {
+    inner.innerHTML = '<div class="history-dropdown-empty">暂无记录</div>';
+    return;
+  }
+  const recent = _navTrips.slice(0, 5);
+  inner.innerHTML = recent.map(t => `
+    <a href="history.html" class="history-dropdown-item">
+      <span class="history-dropdown-city">${t.city}</span>
+      <span class="history-dropdown-meta">${t.days}天 · ${t.mode==='deep'?'深度':'快速'} · ${new Date(t.created_at+'Z').toLocaleDateString('zh-CN')}</span>
+    </a>
+  `).join('');
+}
+
+// ── Mode switch ──
+document.querySelectorAll('.tag-chip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('active')));
+function switchMode(m, scroll) {
+  currentMode=m;
+  // 分段控制器高亮 + 挤压动效
+  document.querySelectorAll('.segmented-item').forEach(el => {
+    const selected = el.dataset.mode === m;
+    el.classList.toggle('selected', selected);
+    el.style.flex = selected ? '3' : '0.5';
+  });
+  document.getElementById('quick-fields').style.display=m==='quick'?'block':'none';
+  document.getElementById('deep-fields').style.display=m==='deep'?'block':'none';
+  document.getElementById('random-panel').style.display=m==='random'?'block':'none';
+  document.getElementById('city-group').style.display=m==='random'?'none':'block';
+  document.getElementById('submit-btn').style.display=m==='random'?'none':'block';
+  document.getElementById('main-form-card').style.display=m==='random'?'none':'block';
+  if (m==='random') {
+    document.getElementById('country-search').value='';
+    document.getElementById('random-result').style.display='none';
+    renderCountryGrid('');
+  }
+  if (scroll !== false) {
+    document.getElementById('planner').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+// ── 目的地卡片点击 ──
+function pickDest(city) {
+  document.getElementById('city').value = city;
+  switchMode('deep');
+  document.getElementById('planner').scrollIntoView({behavior:'smooth'});
+  toast(`已选择「${city}」，填写偏好后即可生成深度行程`, 'success');
+}
+
+// ── 搜索卡片点击 ──
+function focusSearch() {
+  switchMode('deep');
+  setTimeout(() => {
+    document.getElementById('city').focus();
+    document.getElementById('planner').scrollIntoView({behavior:'smooth'});
+  }, 100);
+}
+
+// ── 目的地卡片折叠/展开 ──
+let destStackExpanded = false;
+function toggleDestStack() {
+  const stack = document.getElementById('destStack');
+  destStackExpanded = !destStackExpanded;
+  if (destStackExpanded) {
+    stack.classList.remove('collapsed');
+    stack.classList.add('expanded');
+  } else {
+    stack.classList.remove('expanded');
+    stack.classList.add('collapsed');
+  }
+}
+
+// ── 卡片行横向滚动（鼠标滚轮） ──
+(function() {
+  const row = document.getElementById('destCardRow');
+  if (!row) return;
+  row.addEventListener('wheel', function(e) {
+    if (e.deltaY === 0) return;
+    e.preventDefault();
+    row.scrollLeft += e.deltaY * 1.5;
+  }, { passive: false });
+})();
+
+// ── 入场动画 IntersectionObserver ──
+(function() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('entered');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('[data-entrance]').forEach(el => observer.observe(el));
+})();
+
+// ── 随机抽签 ──
+const COUNTRY_CITIES = {
+  '日本': ['东京','大阪','京都','札幌','福冈','名古屋','冲绳','神户','奈良','横滨','镰仓','金泽'],
+  '中国': ['北京','上海','成都','西安','杭州','重庆','广州','南京','深圳','武汉','长沙','厦门','大理','丽江','拉萨','苏州','张家界','桂林','三亚','青岛','哈尔滨','昆明','贵阳','延边','喀什'],
+  '泰国': ['曼谷','清迈','普吉岛','苏梅岛','芭提雅','甲米','清莱','拜县','大城'],
+  '韩国': ['首尔','釜山','济州岛','庆州','全州','大邱','束草'],
+  '法国': ['巴黎','尼斯','里昂','马赛','波尔多','斯特拉斯堡','阿维尼翁','科尔马'],
+  '意大利': ['罗马','威尼斯','佛罗伦萨','米兰','那不勒斯','五渔村','博洛尼亚','西西里'],
+  '英国': ['伦敦','爱丁堡','剑桥','牛津','巴斯','约克','曼彻斯特','湖区'],
+  '西班牙': ['巴塞罗那','马德里','塞维利亚','格拉纳达','瓦伦西亚','圣塞瓦斯蒂安'],
+  '瑞士': ['苏黎世','卢塞恩','因特拉肯','日内瓦','采尔马特','伯尔尼','格林德瓦'],
+  '越南': ['河内','胡志明市','岘港','会安','芽庄','富国岛','大叻','下龙湾'],
+  '印度尼西亚': ['巴厘岛','雅加达','日惹','龙目岛','科莫多岛','万隆'],
+  '马来西亚': ['吉隆坡','槟城','兰卡威','马六甲','亚庇','仙本那'],
+  '新加坡': ['新加坡'],
+  '澳大利亚': ['悉尼','墨尔本','黄金海岸','珀斯','布里斯班','凯恩斯','乌鲁鲁'],
+  '新西兰': ['奥克兰','皇后镇','基督城','惠灵顿','罗托鲁瓦','米尔福德峡湾'],
+  '美国': ['纽约','洛杉矶','旧金山','拉斯维加斯','芝加哥','西雅图','波士顿','迈阿密','黄石','夏威夷'],
+  '加拿大': ['温哥华','多伦多','蒙特利尔','班夫','魁北克','卡尔加里','渥太华'],
+  '德国': ['柏林','慕尼黑','法兰克福','汉堡','科隆','海德堡','新天鹅堡'],
+  '冰岛': ['雷克雅未克','维克','阿克雷里','赫本'],
+  '挪威': ['奥斯陆','卑尔根','特罗姆瑟','罗弗敦群岛','斯塔万格'],
+  '土耳其': ['伊斯坦布尔','卡帕多奇亚','棉花堡','安塔利亚','费特希耶','伊兹密尔'],
+  '阿联酋': ['迪拜','阿布扎比'],
+  '印度': ['新德里','阿格拉','斋浦尔','孟买','瓦拉纳西','果阿'],
+  '埃及': ['开罗','卢克索','阿斯旺','亚历山大','赫尔格达','沙姆沙伊赫'],
+  '摩洛哥': ['马拉喀什','卡萨布兰卡','非斯','舍夫沙万','撒哈拉沙漠','丹吉尔'],
+};
+const COUNTRY_LIST = Object.keys(COUNTRY_CITIES).sort((a,b)=>a.localeCompare(b,'zh'));
+
+let selectedCountry = null;
+
+function renderCountryGrid(filter='') {
+  const grid = document.getElementById('country-grid');
+  const keyword = filter.trim().toLowerCase();
+  const filtered = keyword ? COUNTRY_LIST.filter(c=>c.toLowerCase().includes(keyword)) : COUNTRY_LIST;
+  if (!filtered.length) {
+    grid.innerHTML = '<p class="country-grid-empty">没有匹配的国家，请尝试其他关键词</p>';
+  } else {
+    grid.innerHTML = filtered.map(c => `
+      <div class="country-chip${selectedCountry===c?' selected':''}" onclick="selectCountry('${c}')">${c}</div>
+    `).join('');
+  }
+}
+
+function selectCountry(country) {
+  // 点击已选中的国家则取消选择
+  if (selectedCountry === country) {
+    selectedCountry = null;
+    document.getElementById('country-search').value = '';
+  } else {
+    selectedCountry = country;
+    document.getElementById('country-search').value = country;
+  }
+  document.getElementById('random-result').style.display = 'none';
+  renderCountryGrid('');
+}
+
+function drawCity() {
+  // 确定候选池：限定了国家就用该国城市，否则全球所有城市
+  let pool = [];
+  if (selectedCountry) {
+    pool = (COUNTRY_CITIES[selectedCountry] || []).map(c=>({city:c, country:selectedCountry}));
+  } else {
+    for (const [country, cities] of Object.entries(COUNTRY_CITIES)) {
+      for (const city of cities) {
+        pool.push({city, country});
+      }
+    }
+  }
+  if (!pool.length) return;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const result = document.getElementById('random-result');
+  result.style.display = 'block';
+  result.innerHTML = `
+    <div class="draw-result">
+      <div class="draw-label">🎯 命运为你选择了</div>
+      <div class="draw-city">${pick.city}</div>
+      <div class="draw-country">${pick.country}</div>
+      <div class="draw-actions">
+        <button class="btn btn-primary btn-lg" onclick="goDeep('${pick.city}')">生成旅行杂志 <span class="btn-arrow">&#8594;</span></button>
+        <button class="btn btn-ghost" onclick="drawCity()">🔄 再抽一次</button>
+      </div>
+    </div>
+  `;
+}
+
+function goDeep(city) {
+  // 填入目的地，切换到深度模式，滚动到表单
+  document.getElementById('city').value = city;
+  switchMode('deep');
+  document.getElementById('planner').scrollIntoView({behavior:'smooth'});
+  toast(`已选择「${city}」，填写日期偏好后即可生成深度行程`, 'success');
+}
+
+document.getElementById('country-search').addEventListener('input', function() {
+  selectedCountry = null;
+  document.getElementById('random-result').style.display = 'none';
+  renderCountryGrid(this.value);
+});
+
+// ── Scroll hint ──
+document.querySelector('.hero-scroll-hint').addEventListener('click', () => {
+  document.getElementById('planner').scrollIntoView({behavior:'smooth'});
+});
+
+// ── Submit ──
+async function submitPlan() {
+  const city=document.getElementById('city').value.trim();
+  if(!city) return toast('请输入目的地');
+  const body={mode:currentMode,city};
+  if(currentMode==='quick') body.days=parseInt(document.getElementById('days').value);
+  else {
+    body.start_date=document.getElementById('start-date').value||undefined;
+    body.end_date=document.getElementById('end-date').value||undefined;
+    body.budget=parseFloat(document.getElementById('budget').value)||undefined;
+    body.preferences=Array.from(document.querySelectorAll('.tag-chip.active')).map(b=>b.dataset.tag);
+    if(!body.preferences.length) body.preferences=undefined;
+    body.must_see=document.getElementById('must-see').value.trim()||undefined;
+  }
+  try {
+    const data=await api('/plan',{method:'POST',body:JSON.stringify(body)});
+    lastPlanId = data.plan_id;
+    sessionStorage.setItem("lastPlanId", data.plan_id);
+    startProgress(data.plan_id);
+  } catch(err) { toast(err.message); }
+}
+
+// ── Progress ──
+function startProgress(planId) {
+  const area=document.getElementById('progress-area');
+  area.style.display='block'; area.scrollIntoView({behavior:'smooth'});
+  document.getElementById('pct-bar').style.width='0%';
+  document.getElementById('progress-pct').textContent='0%';
+  document.getElementById('done-block').style.display='none';
+  document.getElementById('error-block').style.display='none';
+  document.querySelectorAll('.step-item').forEach(s=>{s.classList.remove('done','active')});
+
+  // 显示悬浮生成指示器
+  const indicator = document.getElementById('gen-indicator');
+  indicator.className = 'gen-indicator active spinning';
+  document.getElementById('gen-indicator-pct').textContent = '0%';
+
+  if(currentSource) currentSource.close();
+  currentSource=new EventSource(`${API}/status/${planId}/stream`);
+  currentSource.addEventListener('progress',e=>{
+    const d=JSON.parse(e.data);
+    document.getElementById('pct-bar').style.width=d.pct+'%';
+    document.getElementById('progress-pct').textContent=d.pct+'%';
+    document.getElementById('status-text').textContent=d.message;
+    document.getElementById('gen-indicator-pct').textContent=d.pct+'%';
+    for(let i=1;i<=d.step;i++) {const r=document.querySelector(`[data-step="${i}"]`);if(r)r.classList.add('done');}
+    const a=document.querySelector(`[data-step="${d.step}"]`);if(a)a.classList.add('active');
+  });
+  currentSource.addEventListener('complete',e=>{
+    currentSource.close();
+    const d=JSON.parse(e.data);
+    if(d.status==='done') {
+      document.getElementById('done-block').style.display='block';
+      document.getElementById('report-link').href=`${API}${d.report_url}`;
+      document.getElementById('progress-pct').textContent='100%';
+      // 切换为完成对勾
+      indicator.className = 'gen-indicator active done';
+      document.getElementById('gen-indicator-pct').textContent = '';
+      // 3 秒后自动隐藏
+      setTimeout(() => { indicator.className = 'gen-indicator'; }, 4000);
+    } else {
+      indicator.className = 'gen-indicator';
+      const eb = document.getElementById('error-block');
+      eb.style.display='block';
+      eb.innerHTML = `生成失败 <button class="btn btn-primary" style="margin-left:12px;font-size:0.85rem" onclick="retryPlan()">重试</button>`;
+    }
+    loadNavHistory();
+  });
+  currentSource.addEventListener('error',()=>{
+    currentSource.close();
+    indicator.className = 'gen-indicator';
+    const eb = document.getElementById('error-block');
+    eb.style.display='block';
+    eb.innerHTML = `连接中断 <button class="btn btn-primary" style="margin-left:12px;font-size:0.85rem" onclick="retryPlan()">重试</button>`;
+  });
+}
+
+async function retryPlan() {
+  if (!lastPlanId) return toast('无可重试的行程');
+  try {
+    const data = await api(`/plan/${lastPlanId}/retry`, { method: 'POST' });
+    startProgress(data.plan_id);
+  } catch(err) { toast(err.message); }
+}
+
+// ── 初始挤压状态 ──
+(function() {
+  const m = currentMode;
+  document.querySelectorAll('.segmented-item').forEach(el => {
+    if (el.dataset.mode === m) el.style.flex = '3';
+  });
+})();
+
+loadNavHistory();
+
+// ── 音乐播放器 ──
+const MUSIC_PLAYLIST = [
+  { file: '/music/Andree Son - 云朵是天空的情书.mp3', name: '云朵是天空的情书', artist: 'Andree Son' },
+  { file: '/music/Sacred Play Secret Place (Explicit) - matryoshka.mp3', name: 'Sacred Play Secret Place', artist: 'matryoshka' },
+  { file: '/music/Head In The Clouds.mp3', name: 'Head In The Clouds', artist: 'Hayd' },
+  { file: '/music/Sixteen吖、Sixteen - Latter (宿命氛围感).mp3', name: 'Latter (宿命氛围感)', artist: 'Sixteen' },
+  { file: '/music/Style -Taylor Swift.mp3', name: 'Style', artist: 'Taylor Swift' }
+];
+
+let currentTrackIndex = -1;
+let musicPlaying = false;
+const audio = new Audio();
+audio.volume = 0.5;
+
+function renderPlaylist() {
+  const el = document.getElementById('music-playlist');
+  el.innerHTML = MUSIC_PLAYLIST.map((t, i) => `
+    <div class="music-playlist-item${i === currentTrackIndex ? ' active' : ''}" onclick="selectTrack(${i})">
+      <span class="track-indicator"></span>
+      <span>${t.name}<br><small style="opacity:0.6">${t.artist}</small></span>
+    </div>
+  `).join('');
+}
+
+function updateNowPlaying() {
+  const el = document.getElementById('music-now-playing');
+  if (currentTrackIndex >= 0) {
+    const t = MUSIC_PLAYLIST[currentTrackIndex];
+    el.textContent = (musicPlaying ? '♫ ' : '❚❚ ') + t.name + ' — ' + t.artist;
+  } else {
+    el.textContent = '未在播放';
+  }
+}
+
+function updatePlayIcon() {
+  const btn = document.getElementById('music-btn-play');
+  if (musicPlaying) {
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>';
+  } else {
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>';
+  }
+}
+
+function selectTrack(index) {
+  currentTrackIndex = index;
+  audio.src = MUSIC_PLAYLIST[index].file;
+  audio.play().then(() => {
+    musicPlaying = true;
+    document.getElementById('nav-music').classList.add('playing');
+    updatePlayIcon();
+    updateNowPlaying();
+    renderPlaylist();
+  }).catch(() => {});
+}
+
+function toggleMusic() {
+  if (currentTrackIndex < 0) {
+    selectTrack(0);
+    return;
+  }
+  if (musicPlaying) {
+    audio.pause();
+    musicPlaying = false;
+    document.getElementById('nav-music').classList.remove('playing');
+  } else {
+    audio.play().then(() => {
+      musicPlaying = true;
+      document.getElementById('nav-music').classList.add('playing');
+    }).catch(() => {});
+  }
+  updatePlayIcon();
+  updateNowPlaying();
+  renderPlaylist();
+}
+
+function nextTrack() {
+  if (currentTrackIndex < 0) { selectTrack(0); return; }
+  const next = (currentTrackIndex + 1) % MUSIC_PLAYLIST.length;
+  selectTrack(next);
+}
+
+function prevTrack() {
+  if (currentTrackIndex < 0) { selectTrack(0); return; }
+  const prev = (currentTrackIndex - 1 + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length;
+  selectTrack(prev);
+}
+
+audio.addEventListener('ended', () => {
+  nextTrack();
+});
+
+(function() {
+  const nav = document.getElementById('nav-music');
+  const trigger = document.getElementById('music-trigger');
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    nav.classList.toggle('open');
+  });
+  nav.addEventListener('mouseenter', () => { nav.classList.add('open'); });
+  nav.addEventListener('mouseleave', () => { nav.classList.remove('open'); });
+  document.addEventListener('click', () => nav.classList.remove('open'));
+})();
+
+renderPlaylist();
+updateNowPlaying();
+
+// ── 自动播放（浏览器可能拦截，降级为首次用户交互时播放）──
+let autoplayDone = false;
+
+async function tryAutoplay() {
+  if (autoplayDone) return;
+  audio.src = MUSIC_PLAYLIST[0].file;
+  try {
+    await audio.play();
+    autoplayDone = true;
+    currentTrackIndex = 0;
+    musicPlaying = true;
+    document.getElementById('nav-music').classList.add('playing');
+    updatePlayIcon();
+    updateNowPlaying();
+    renderPlaylist();
+  } catch (e) {
+    // 浏览器阻止了自动播放，等待用户交互
+  }
+}
+
+// 页面加载时尝试自动播放
+tryAutoplay();
+
+// 如果被阻止，在用户首次交互时重试
+const resumeOnInteraction = async () => {
+  if (autoplayDone) return;
+  await tryAutoplay();
+  if (autoplayDone) {
+    document.removeEventListener('click', resumeOnInteraction);
+    document.removeEventListener('keydown', resumeOnInteraction);
+  }
+};
+document.addEventListener('click', resumeOnInteraction);
+document.addEventListener('keydown', resumeOnInteraction);
+</script>
+</body>
+</html>
